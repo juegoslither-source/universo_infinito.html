@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo Infinito ∞ Keni 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;overflow:hidden;background:black;font-family:Arial;}
+#intro{
+position:absolute;width:100%;height:100%;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+background:radial-gradient(circle,#000 40%,#020024 100%);
+color:white;z-index:20;text-align:center;
+}
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;border-radius:12px;
+background:#ff2e93;color:white;
+cursor:pointer;margin:8px;
+}
+#choices{
+position:absolute;bottom:40px;width:100%;
+display:none;justify-content:center;
+z-index:25;
+}
+#messageBox{
+position:absolute;top:40px;width:100%;
+text-align:center;color:white;
+font-size:20px;z-index:30;
+}
+canvas{display:block;}
+</style>
+</head>
+<body>
+
+<div id="intro">
+<h1>🌙</h1>
+<h2>Una gatita kawaii te abraza 💕</h2>
+<button onclick="startStory()">Comenzar viaje</button>
+</div>
+
+<div id="messageBox"></div>
+
+<div id="choices">
+<button onclick="finalYes()">💖 Sí, quiero</button>
+<button onclick="moreSurprise()">🌹 Sorpréndeme más</button>
+<button onclick="promise()">💍 Hazme una promesa eterna</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+
+let scene,camera,renderer,controls;
+let saturn, portal;
+
+function startStory(){
+document.getElementById("intro").style.display="none";
+init();
+animate();
+narrative();
+}
+
+function init(){
+
+scene=new THREE.Scene();
+
+camera=new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+3000
+);
+
+camera.position.set(0,5,60);
+
+renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+
+const light=new THREE.PointLight(0xffffff,2);
+light.position.set(100,100,100);
+scene.add(light);
+
+createUniverse();
+
+window.addEventListener('resize',()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+}
+
+function createUniverse(){
+
+// estrellas
+let starGeo=new THREE.BufferGeometry();
+let vertices=[];
+for(let i=0;i<4000;i++){
+vertices.push((Math.random()-0.5)*1500);
+vertices.push((Math.random()-0.5)*1500);
+vertices.push((Math.random()-0.5)*1500);
+}
+starGeo.setAttribute('position',
+new THREE.Float32BufferAttribute(vertices,3));
+
+let starMat=new THREE.PointsMaterial({
+color:0xffffff,
+size:1
+});
+
+let stars=new THREE.Points(starGeo,starMat);
+scene.add(stars);
+
+// portal
+portal=new THREE.Mesh(
+new THREE.TorusGeometry(15,2,16,100),
+new THREE.MeshBasicMaterial({color:0x9900ff})
+);
+portal.position.z=-200;
+scene.add(portal);
+}
+
+function narrative(){
+let text=document.getElementById("messageBox");
+
+let messages=[
+"Desde el momento que te vi… 🌠",
+"Mi universo cambió… 💫",
+"Todo ahora gira alrededor de ti… 🪐"
+];
+
+let i=0;
+
+let interval=setInterval(()=>{
+text.innerHTML=messages[i];
+i++;
+
+if(i>=messages.length){
+clearInterval(interval);
+setTimeout(travel,2000);
+}
+
+},3000);
+}
+
+function travel(){
+
+let move=setInterval(()=>{
+
+camera.position.z-=2;
+portal.rotation.x+=0.05;
+portal.rotation.y+=0.05;
+
+if(camera.position.z<-350){
+clearInterval(move);
+createSaturn();
+document.getElementById("choices").style.display="flex";
+}
+
+},30);
+}
+
+function createSaturn(){
+
+let geo=new THREE.SphereGeometry(20,64,64);
+let mat=new THREE.MeshStandardMaterial({color:0xffcc88});
+saturn=new THREE.Mesh(geo,mat);
+saturn.position.z=-400;
+scene.add(saturn);
+
+let ringGeo=new THREE.RingGeometry(28,36,128);
+let ringMat=new THREE.MeshBasicMaterial({
+color:0xff66cc,
+side:THREE.DoubleSide
+});
+
+let rings=new THREE.Mesh(ringGeo,ringMat);
+rings.rotation.x=Math.PI/2;
+rings.position.z=-400;
+scene.add(rings);
+}
+
+function finalYes(){
+alert("Desde hoy… mi universo tiene tu nombre 💖✨");
+}
+
+function moreSurprise(){
+alert("El universo aún guarda más para ti 🌌💕");
+}
+
+function promise(){
+alert("Prometo que mi amor será infinito ♾️💍");
+}
+
+function animate(){
+requestAnimationFrame(animate);
+
+if(saturn){
+saturn.rotation.y+=0.003;
+}
+
+controls.update();
+renderer.render(scene,camera);
+}
+
+</script>
+</body>
+</html>
